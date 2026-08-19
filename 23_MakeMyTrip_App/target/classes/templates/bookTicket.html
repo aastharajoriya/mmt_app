@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Ticket</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy: #16233F;
+            --navy-deep: #0D1728;
+            --paper: #FBF7EE;
+            --paper-dim: #F1EADA;
+            --saffron: #E8973A;
+            --saffron-deep: #C97A22;
+            --confirmed: #2F8F5B;
+            --waitlist: #C0392B;
+            --ink: #1E2430;
+            --ink-soft: #6B7280;
+            --line: #D9CFB8;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--navy-deep);
+            background-image:
+                radial-gradient(circle at 15% 20%, rgba(232,151,58,0.10), transparent 45%),
+                radial-gradient(circle at 85% 80%, rgba(47,143,91,0.08), transparent 40%);
+            font-family: 'IBM Plex Sans', sans-serif;
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 56px 20px 80px;
+        }
+
+        .wrap { max-width: 640px; margin: 0 auto; }
+
+        /* ---- Header ---- */
+        .rail-header {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            padding: 0 4px;
+        }
+        .rail-header .eyebrow {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+            color: var(--saffron);
+            font-weight: 600;
+        }
+        .rail-header a.back-link {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 12px;
+            color: rgba(251,247,238,0.55);
+            text-decoration: none;
+        }
+        .rail-header a.back-link:hover { color: var(--paper); }
+
+        h1.title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 34px;
+            font-weight: 700;
+            color: var(--paper);
+            margin: 4px 0 8px;
+            letter-spacing: -0.01em;
+        }
+        p.subtitle {
+            color: rgba(251,247,238,0.6);
+            font-size: 14.5px;
+            margin: 0 0 28px;
+        }
+
+        /* ---- Form card ---- */
+        .form-card {
+            background: var(--paper);
+            border-radius: 14px;
+            box-shadow: 0 14px 30px -12px rgba(0,0,0,0.45);
+            padding: 28px 26px 26px;
+            position: relative;
+            overflow: hidden;
+        }
+        .form-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--saffron), var(--saffron-deep));
+        }
+
+        .section-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 10px;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin: 0 0 14px;
+            display: block;
+        }
+
+        .route-fields {
+            display: grid;
+            grid-template-columns: 1fr 32px 1fr;
+            align-items: end;
+            gap: 0 6px;
+            margin-bottom: 22px;
+        }
+        .route-connector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding-bottom: 12px;
+            font-size: 16px;
+            color: var(--saffron-deep);
+        }
+
+        .field-group {
+            margin-bottom: 18px;
+        }
+        .field-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 18px;
+        }
+
+        label {
+            display: block;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            margin-bottom: 6px;
+        }
+
+        input, select {
+            width: 100%;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-size: 14.5px;
+            font-weight: 600;
+            color: var(--ink);
+            background: var(--paper-dim);
+            border: 1px solid var(--line);
+            border-radius: 8px;
+            padding: 11px 12px;
+            transition: border-color 0.15s, background 0.15s;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--saffron);
+            background: #fff;
+        }
+        input::placeholder { color: #B5AC94; font-weight: 500; }
+
+        .divider {
+            border: none;
+            border-top: 1px dashed var(--line);
+            margin: 22px 0;
+        }
+
+        .submit-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 6px;
+        }
+        button.submit-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--paper);
+            background: var(--navy);
+            border: none;
+            border-radius: 999px;
+            padding: 13px 28px;
+            cursor: pointer;
+            transition: background 0.15s, transform 0.1s;
+        }
+        button.submit-btn:hover { background: var(--navy-deep); }
+        button.submit-btn:active { transform: scale(0.98); }
+
+        .error-msg {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 11.5px;
+            color: var(--waitlist);
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* ---- Success banner ---- */
+        .success-banner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(47,143,91,0.12);
+            border: 1px solid rgba(47,143,91,0.35);
+            color: var(--confirmed);
+            border-radius: 10px;
+            padding: 13px 16px;
+            margin-bottom: 20px;
+            font-family: 'IBM Plex Sans', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .success-banner .check {
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        /* ---- Confirmation ticket panel ---- */
+        .confirm-card {
+            background: var(--paper);
+            border-radius: 14px;
+            box-shadow: 0 14px 30px -12px rgba(0,0,0,0.45);
+            padding: 22px 24px;
+            margin-bottom: 22px;
+            position: relative;
+            overflow: hidden;
+        }
+        .confirm-card::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            background: linear-gradient(to right, var(--confirmed), #6FD39B);
+        }
+        .confirm-card h2 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 18px;
+            margin: 0 0 14px;
+            color: var(--ink);
+        }
+        .confirm-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px 22px;
+        }
+        .confirm-grid .item .label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 9.5px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--ink-soft);
+            display: block;
+            margin-bottom: 4px;
+        }
+        .confirm-grid .item .value {
+            font-weight: 600;
+            font-size: 14.5px;
+            color: var(--ink);
+        }
+        .confirm-grid .item .value.mono {
+            font-family: 'IBM Plex Mono', monospace;
+            font-weight: 500;
+        }
+
+        .actions-row {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            margin-top: 6px;
+        }
+        a.view-ticket-btn {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 13px;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--confirmed);
+            background: rgba(47,143,91,0.12);
+            border: 1px solid rgba(47,143,91,0.4);
+            border-radius: 999px;
+            padding: 12px 24px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            transition: background 0.15s;
+        }
+        a.view-ticket-btn:hover { background: rgba(47,143,91,0.2); }
+
+        @media (max-width: 520px) {
+            .field-row { grid-template-columns: 1fr; gap: 0; }
+            .route-fields { grid-template-columns: 1fr; }
+            .route-connector { display: none; }
+            .confirm-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div class="rail-header">
+        <span class="eyebrow">Indian Railways · e-Ticket</span>
+        <a href="/tickets" class="back-link">&larr; Your Tickets</a>
+    </div>
+    <h1 class="title">Book a Ticket</h1>
+    <p class="subtitle">Fill in the journey details below to reserve your seat.</p>
+
+    <div class="success-banner" th:if="${msg}">
+        <span class="check">&#10003;</span>
+        <span th:text="${msg}">Ticket booked successfully!</span>
+    </div>
+
+    <!-- Confirmation block: only rendered after a successful booking, when "t" is in the model -->
+    <div class="confirm-card" th:if="${t}">
+        <h2>Ticket Confirmation</h2>
+        <div class="confirm-grid">
+            <div class="item">
+                <span class="label">Ticket No.</span>
+                <span class="value mono" th:text="${t.ticketNum}">TN-004821</span>
+            </div>
+            <div class="item">
+                <span class="label">Status</span>
+                <span class="value" th:text="${t.status}">CONFIRMED</span>
+            </div>
+            <div class="item">
+                <span class="label">Passenger</span>
+                <span class="value" th:text="${t.name}">A. Verma</span>
+            </div>
+            <div class="item">
+                <span class="label">Train No.</span>
+                <span class="value mono" th:text="${t.trainNum}">12951</span>
+            </div>
+            <div class="item">
+                <span class="label">From</span>
+                <span class="value" th:text="${t.from}">New Delhi</span>
+            </div>
+            <div class="item">
+                <span class="label">To</span>
+                <span class="value" th:text="${t.to}">Mumbai Central</span>
+            </div>
+            <div class="item">
+                <span class="label">Date of Journey</span>
+                <span class="value" th:text="${t.doj}">18 Aug 2026</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="form-card">
+        <form th:action="@{/ticket}" th:object="${p}" method="post">
+
+            <span class="section-label">Route</span>
+            <div class="route-fields">
+                <div>
+                    <label for="from">From</label>
+                    <input type="text" id="from" th:field="*{from}" placeholder="New Delhi" required>
+                </div>
+                <div class="route-connector">&rarr;</div>
+                <div>
+                    <label for="to">To</label>
+                    <input type="text" id="to" th:field="*{to}" placeholder="Mumbai Central" required>
+                </div>
+            </div>
+
+            <hr class="divider">
+
+            <span class="section-label">Passenger &amp; Journey</span>
+            <div class="field-row">
+                <div>
+                    <label for="name">Passenger Name</label>
+                    <input type="text" id="name" th:field="*{name}" placeholder="A. Verma" required>
+                </div>
+                <div>
+                    <label for="trainNum">Train No.</label>
+                    <input type="text" id="trainNum" th:field="*{trainNum}" placeholder="12951" required>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div>
+                    <label for="doj">Date of Journey</label>
+                    <input type="date" id="doj" th:field="*{doj}" required>
+                </div>
+            </div>
+
+            <div class="actions-row">
+                <a href="/" class="view-ticket-btn">View Ticket</a>
+                <button type="submit" class="submit-btn">Book Ticket</button>
+            </div>
+        </form>
+    </div>
+</div>
+</body>
+</html>
